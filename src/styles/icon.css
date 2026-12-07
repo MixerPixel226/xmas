@@ -13,6 +13,38 @@
   will-change: transform;
 }
 
+.icon-shake-box {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 55%;
+}
+
+.icon-shake-box.is-shaking {
+  animation: iconShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes iconShake {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  18% {
+    transform: rotate(-7deg) translateY(2px);
+  }
+  38% {
+    transform: rotate(6.5deg) translateY(-2px);
+  }
+  58% {
+    transform: rotate(-4deg) translateY(1px);
+  }
+  78% {
+    transform: rotate(2.5deg) translateY(0);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
 .app-icon-squircle {
   position: relative;
   width: 124px;
@@ -70,6 +102,7 @@ body.is-dark .app-icon-squircle {
   right: 8%;
   height: 18px;
   background: radial-gradient(ellipse at 50% 0%, rgba(3, 36, 118, 0.28) 0%, rgba(3, 36, 118, 0) 75%);
+  opacity: var(--snow-opacity, 1);
   pointer-events: none;
   z-index: 2;
 }
@@ -93,6 +126,7 @@ body.is-dark .app-icon-squircle {
   z-index: 3;
   pointer-events: none;
   filter: drop-shadow(0 6px 10px rgba(5, 48, 145, 0.28));
+  visibility: var(--snow-visibility, visible);
 }
 
 .icon-shadow {
