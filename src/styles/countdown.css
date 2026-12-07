@@ -1,0 +1,136 @@
+.subtitle-wrap {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.subtitle-text {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 576px;
+}
+
+.countdown-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.countdown-separator {
+  display: none;
+}
+
+.countdown-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 24px rgba(5, 42, 130, 0.28);
+}
+
+.countdown-label {
+  margin-top: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+
+.celebration {
+  text-align: center;
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+.celebration-title {
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 24px rgba(5, 42, 130, 0.28);
+}
+
+.celebration-subtitle {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 300;
+  letter-spacing: 0.025em;
+}
+
+@media (min-width: 640px) {
+  .subtitle-wrap {
+    margin-bottom: 36px;
+  }
+
+  .subtitle-text {
+    font-size: 14px;
+  }
+
+  .countdown-grid {
+    gap: 28px;
+  }
+
+  .countdown-separator {
+    display: block;
+    position: absolute;
+    left: -16px;
+    top: 33%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    font-weight: 200;
+    color: rgba(255, 255, 255, 0.3);
+    pointer-events: none;
+  }
+
+  .countdown-value {
+    font-size: 3.75rem;
+  }
+
+  .countdown-label {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  .celebration-title {
+    font-size: 3rem;
+  }
+
+  .celebration-subtitle {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .countdown-grid {
+    gap: 40px;
+  }
+
+  .countdown-separator {
+    left: -22px;
+    font-size: 1.875rem;
+  }
+
+  .countdown-value {
+    font-size: 4.5rem;
+  }
+
+  .celebration-title {
+    font-size: 3.75rem;
+  }
+}
