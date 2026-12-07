@@ -4,6 +4,7 @@
   flex-direction: column;
   align-items: center;
   margin-bottom: 36px;
+  transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 8px), 0);
 }
 
 .icon-float-wrapper {

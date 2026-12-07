@@ -1,6 +1,7 @@
 .subtitle-wrap {
   text-align: center;
   margin-bottom: 28px;
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0);
 }
 
 .subtitle-text {
@@ -19,6 +20,7 @@
   justify-content: center;
   width: 100%;
   max-width: 576px;
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0);
 }
 
 .countdown-unit {

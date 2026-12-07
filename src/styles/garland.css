@@ -1,12 +1,13 @@
 .garland {
   position: fixed;
   top: 0;
-  left: 0;
-  width: 100%;
+  left: -12px;
+  width: calc(100% + 24px);
   height: 72px;
   pointer-events: none;
   z-index: 15;
   overflow: visible;
+  transform: translate3d(calc(var(--px, 0) * 3px), calc(var(--py, 0) * 2px), 0);
 }
 
 .garland-wire {

@@ -4,11 +4,13 @@ import { mountFloatingIcon } from './components/FloatingIcon.js';
 import { mountCountdown } from './components/Countdown.js';
 import { mountControls } from './components/Controls.js';
 import { Snowfall } from './components/Snowfall.js';
+import { initParallax } from './utils/parallax.js';
 
 function initApp() {
   const appRoot = document.getElementById('app');
   const snowCanvas = document.getElementById('snowCanvas');
 
+  initParallax(appRoot);
   mountGarland(appRoot);
 
   const mainEl = document.createElement('main');
