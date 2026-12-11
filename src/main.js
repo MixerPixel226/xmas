@@ -85,7 +85,11 @@ function initApp() {
   snowfall.start();
   wakeDriftSync();
 
-  mountCountdown(mainEl);
+  mountCountdown(mainEl, {
+    onNewYear: () => {
+      snowfall.launchConfetti();
+    },
+  });
   mountControls(appRoot, snowfall);
 }
 

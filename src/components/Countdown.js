@@ -4,27 +4,31 @@ const UNIT_FORMS = {
   days: ['день', 'дня', 'дней'],
   hours: ['час', 'часа', 'часов'],
   minutes: ['минута', 'минуты', 'минут'],
-  seconds: ['секунда', 'секунды', 'секунд'],
 };
 
 /**
- * Returns the upcoming January 1st 00:00:00 target.
+ * Returns the upcoming January 1st 00:00:00 target,
+ * or a 5-second countdown when `?test=1` is present in the URL.
  */
-function getNextNewYear() {
+function getNextNewYear(isTestMode) {
   const now = new Date();
   const year = now.getFullYear() + 1;
   return {
     year,
-    date: new Date(year, 0, 1, 0, 0, 0, 0),
+    date: isTestMode
+      ? new Date(now.getTime() + 5200)
+      : new Date(year, 0, 1, 0, 0, 0, 0),
   };
 }
 
 /**
  * Renders and drives the New Year countdown timer.
  * @param {HTMLElement} container
+ * @param {{ onNewYear?: (year: number) => void }} [options]
  */
-export function mountCountdown(container) {
-  const target = getNextNewYear();
+export function mountCountdown(container, options = {}) {
+  const isTestMode = new URLSearchParams(window.location.search).get('test') === '1';
+  const target = getNextNewYear(isTestMode);
 
   container.insertAdjacentHTML(
     'beforeend',
@@ -56,7 +60,7 @@ export function mountCountdown(container) {
       <div class="countdown-unit">
         <span class="countdown-separator" aria-hidden="true">:</span>
         <span id="seconds" class="countdown-value">00</span>
-        <span id="secondsLabel" class="countdown-label">секунд</span>
+        <span class="countdown-label">секунд</span>
       </div>
     </div>
 
@@ -84,23 +88,31 @@ export function mountCountdown(container) {
     daysLabel: container.querySelector('#daysLabel'),
     hoursLabel: container.querySelector('#hoursLabel'),
     minutesLabel: container.querySelector('#minutesLabel'),
-    secondsLabel: container.querySelector('#secondsLabel'),
   };
 
   let lastRenderedSecond = -1;
+  let celebrated = false;
 
   function showCelebration(year) {
+    if (celebrated) {
+      return;
+    }
+    celebrated = true;
     celebrationYearEl.textContent = String(year);
     subtitleWrapEl.classList.add('is-hidden');
     countdownGridEl.classList.add('is-hidden');
     celebrationEl.classList.remove('is-hidden');
+
+    if (options.onNewYear) {
+      options.onNewYear(year);
+    }
   }
 
   function tick() {
     const now = new Date();
 
-    // Show celebration throughout January 1st
-    if (now.getMonth() === 0 && now.getDate() === 1) {
+    // Show celebration throughout January 1st (unless testing via ?test=1)
+    if (!isTestMode && now.getMonth() === 0 && now.getDate() === 1) {
       showCelebration(now.getFullYear());
       return;
     }
@@ -130,7 +142,6 @@ export function mountCountdown(container) {
     els.daysLabel.textContent = pluralize(days, UNIT_FORMS.days);
     els.hoursLabel.textContent = pluralize(hours, UNIT_FORMS.hours);
     els.minutesLabel.textContent = pluralize(minutes, UNIT_FORMS.minutes);
-    els.secondsLabel.textContent = pluralize(seconds, UNIT_FORMS.seconds);
   }
 
   tick();

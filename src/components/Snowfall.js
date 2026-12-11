@@ -1,6 +1,15 @@
 const SPRITE_SIZE = 32;
 const FADE_SPEED = 0.028; // ~0.6s at 60fps
 
+const CONFETTI_COLORS = [
+  '#FFFFFF',
+  '#FFD97D',
+  '#FFF0C2',
+  '#8CD6FF',
+  '#4CB4FF',
+  '#FF8FA3',
+];
+
 /**
  * Pre-renders a soft radial-gradient snowflake sprite once
  * to avoid per-frame gradient allocations.
@@ -62,7 +71,7 @@ class BurstFlake {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7; // upward-sideways arc
+    const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
     const speed = 1.2 + Math.random() * 2.6;
     this.vx = Math.cos(angle) * speed * (Math.random() < 0.5 ? 1 : 1.15);
     this.vy = Math.sin(angle) * speed * 0.75 + (Math.random() - 0.3) * 1.2;
@@ -80,14 +89,58 @@ class BurstFlake {
   }
 }
 
+class ConfettiPiece {
+  constructor(x, y, vx, vy) {
+    this.x = x;
+    this.y = y;
+    this.vx = vx;
+    this.vy = vy;
+    this.gravity = 0.09 + Math.random() * 0.06;
+    this.drag = 0.986;
+    this.w = 9 + Math.random() * 6;
+    this.h = 5 + Math.random() * 4;
+    this.rotation = Math.random() * Math.PI * 2;
+    this.spin = (Math.random() - 0.5) * 0.16;
+    this.tilt = Math.random() * Math.PI * 2;
+    this.tiltSpeed = 0.07 + Math.random() * 0.09;
+    this.color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+    this.opacity = 1;
+  }
+
+  update(height) {
+    this.vx *= this.drag;
+    this.vy = Math.min(this.vy * this.drag + this.gravity, 4.2);
+    this.x += this.vx;
+    this.y += this.vy;
+    this.rotation += this.spin;
+    this.tilt += this.tiltSpeed;
+
+    if (this.y > height * 0.85) {
+      this.opacity = Math.max(0, this.opacity - 0.02);
+    }
+  }
+
+  draw(ctx) {
+    const scaleY = Math.cos(this.tilt);
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+    ctx.scale(1, scaleY);
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.color;
+    ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+    ctx.restore();
+  }
+}
+
 /**
  * Multi-layer soft Canvas snowfall with smooth fade-in / fade-out,
- * icon landing detection, and shake-off burst particles.
+ * icon landing detection, shake-off burst particles, and New Year confetti.
  */
 export class Snowfall {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ getLandingRect?: () => DOMRect | null, onFlakeLand?: () => void }} [options]
+   * @param {{ getLandingRect?: () => DOMRect | null, onFlakeLand?: () => void, onToggle?: (enabled: boolean) => void }} [options]
    */
   constructor(canvas, options = {}) {
     this.canvas = canvas;
@@ -99,6 +152,8 @@ export class Snowfall {
     this.masterAlpha = 1;
     this.snowflakes = [];
     this.burstFlakes = [];
+    this.confettiPieces = [];
+    this.confettiTimer = null;
     this.frameTime = 0;
     this.rafId = null;
 
@@ -187,6 +242,61 @@ export class Snowfall {
     }
   }
 
+  /**
+   * Launches festive New Year confetti directly on the main canvas.
+   */
+  launchConfetti() {
+    const spawnSideCannon = (fromLeft) => {
+      const startX = fromLeft ? this.width * 0.1 : this.width * 0.9;
+      const startY = this.height * 0.82;
+      const baseAngle = fromLeft ? -Math.PI * 0.35 : -Math.PI * 0.65;
+
+      for (let i = 0; i < 70; i++) {
+        const angle = baseAngle + (Math.random() - 0.5) * 0.6;
+        const speed = 8 + Math.random() * 9;
+        this.confettiPieces.push(
+          new ConfettiPiece(
+            startX + (Math.random() - 0.5) * 24,
+            startY + (Math.random() - 0.5) * 24,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+          ),
+        );
+      }
+    };
+
+    const spawnCenterBurst = (count, originYRatio) => {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+        const speed = 5 + Math.random() * 8;
+        this.confettiPieces.push(
+          new ConfettiPiece(
+            this.width * 0.5 + (Math.random() - 0.5) * 120,
+            this.height * originYRatio,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+          ),
+        );
+      }
+    };
+
+    spawnCenterBurst(75, 0.52);
+    spawnSideCannon(true);
+    spawnSideCannon(false);
+
+    clearTimeout(this.confettiTimer);
+    this.confettiTimer = setTimeout(() => {
+      spawnCenterBurst(65, 0.38);
+      if (this.rafId === null) {
+        this.animate();
+      }
+    }, 480);
+
+    if (this.rafId === null) {
+      this.animate();
+    }
+  }
+
   animate() {
     if (this.enabled && this.masterAlpha < 1) {
       this.masterAlpha = Math.min(1, this.masterAlpha + FADE_SPEED);
@@ -198,8 +308,9 @@ export class Snowfall {
 
     const hasMainSnow = this.masterAlpha > 0.001 || this.enabled;
     const hasBurst = this.burstFlakes.length > 0;
+    const hasConfetti = this.confettiPieces.length > 0;
 
-    if (!hasMainSnow && !hasBurst) {
+    if (!hasMainSnow && !hasBurst && !hasConfetti) {
       this.masterAlpha = 0;
       this.rafId = null;
       return;
@@ -214,7 +325,6 @@ export class Snowfall {
         const flake = this.snowflakes[i];
         flake.update(this.frameTime, this.width, this.height);
 
-        // Check if flake lands on top of the floating icon
         if (
           landingRect &&
           flake.x >= landingRect.left - 4 &&
@@ -249,6 +359,18 @@ export class Snowfall {
       }
     }
 
+    if (hasConfetti) {
+      for (let i = this.confettiPieces.length - 1; i >= 0; i--) {
+        const p = this.confettiPieces[i];
+        p.update(this.height);
+        if (p.opacity <= 0.01 || p.y > this.height + 30) {
+          this.confettiPieces.splice(i, 1);
+          continue;
+        }
+        p.draw(this.ctx);
+      }
+    }
+
     this.ctx.globalAlpha = 1;
     this.rafId = requestAnimationFrame(this.animate);
   }
@@ -261,6 +383,7 @@ export class Snowfall {
   }
 
   destroy() {
+    clearTimeout(this.confettiTimer);
     window.removeEventListener('resize', this.handleResize);
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
