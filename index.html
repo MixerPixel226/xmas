@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="is-dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>До Нового года</title>
+    <script>
+      try {
+        document.documentElement.classList.toggle(
+          'is-dark',
+          localStorage.getItem('new-year-theme') !== 'light',
+        );
+      } catch {
+        // Keep the default theme when storage is unavailable.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles/main.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,6 +26,19 @@
   <body>
     <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
     <div id="app"></div>
+    <div class="github-prompt" id="githubPrompt">
+      <a class="github-link" href="https://github.com/MixerPixel226/xmas" target="_blank" rel="noopener">
+        <svg class="github-link-icon" width="30" height="30" aria-hidden="true">
+          <use href="/icons.svg#github-icon"></use>
+        </svg>
+        <span>Предложи свой<br />нейрослоп с новой фичей</span>
+      </a>
+      <button class="github-prompt-close" id="githubPromptClose" type="button" aria-label="Закрыть предложение">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

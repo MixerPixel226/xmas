@@ -44,7 +44,7 @@ body::before {
   z-index: 0;
 }
 
-body.is-dark::before {
+.is-dark body::before {
   opacity: 1;
 }
 

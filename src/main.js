@@ -1,4 +1,3 @@
-import './styles/main.css';
 import { mountGarland } from './components/Garland.js';
 import { mountFloatingIcon } from './components/FloatingIcon.js';
 import { mountCountdown } from './components/Countdown.js';
@@ -91,6 +90,10 @@ function initApp() {
     },
   });
   mountControls(appRoot, snowfall);
+
+  document.getElementById('githubPromptClose').addEventListener('click', () => {
+    document.getElementById('githubPrompt').classList.add('is-hidden');
+  });
 }
 
 initApp();

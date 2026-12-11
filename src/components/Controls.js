@@ -113,8 +113,10 @@ export function mountControls(container, snowfall) {
     snowToggleBtn.classList.toggle('is-off', !enabled);
   });
 
+  const themeClasses = document.documentElement.classList;
+
   function applyTheme(isDark) {
-    document.body.classList.toggle('is-dark', isDark);
+    themeClasses.toggle('is-dark', isDark);
     const label = isDark ? 'Светлый фон' : 'Тёмный фон';
     themeToggleBtn.title = label;
     themeToggleBtn.setAttribute('aria-label', label);
@@ -122,18 +124,10 @@ export function mountControls(container, snowfall) {
     themeIconSvg.innerHTML = isDark ? SUN_MARKUP : MOON_MARKUP;
   }
 
-  let savedDark = false;
-  try {
-    savedDark = localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
-  } catch {
-    savedDark = false;
-  }
-  if (savedDark) {
-    applyTheme(true);
-  }
+  applyTheme(themeClasses.contains('is-dark'));
 
   themeToggleBtn.addEventListener('click', () => {
-    const isDark = !document.body.classList.contains('is-dark');
+    const isDark = !themeClasses.contains('is-dark');
     applyTheme(isDark);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
